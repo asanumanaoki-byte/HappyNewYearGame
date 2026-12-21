@@ -319,6 +319,7 @@ const toName = (params.get('name') || '').slice(0, 20);
 const cv = document.getElementById('cv');
 let ctx = cv.getContext('2d');                                   // 結果画像を作るときだけ、別のキャンバスに切りかえる
 let W, H, G, OX, MH, baseScreen, standW, standH, S;
+const BASE_RATIO = 0.80;                            // 三方の上面を画面の上から何割の位置に置くか
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
@@ -327,8 +328,8 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   G = Math.min(W, 480); OX = (W - G) / 2;          // ゲーム領域（PCでは中央480px）
   MH = Math.max(24, Math.min(38, G * 0.08));        // 基準の大きさ（台の厚みなど）
-  baseScreen = H * 0.74;                             // 三方の上面の画面位置
-  standW = G * 0.62; standH = MH * 1.6;
+  baseScreen = H * BASE_RATIO;                       // 三方の上面の画面位置（下の赤い床を広くしすぎない）
+  standW = G * 0.62; standH = MH * 2.0;            // 三方の高さ（つぶれて見えないように）
   S = G / 420;                                       // 絵の倍率
 }
 resize();
@@ -1660,7 +1661,7 @@ function makeResultImage() {
   const sc = TW / G, tw = G, th = G * TH / TW;
   const off = document.createElement('canvas'); off.width = TW; off.height = TH;
   const oc = off.getContext('2d'); oc.setTransform(sc, 0, 0, sc, 0, 0);
-  W = tw; H = th; OX = 0; baseScreen = H * 0.74; ctx = oc; confetti = []; pops = [];
+  W = tw; H = th; OX = 0; baseScreen = H * BASE_RATIO; ctx = oc; confetti = []; pops = [];
   const f = towerFit(); const hgt = f.botW - f.topW;
   Object.assign(zm, { on: true, z: Math.min(1.6, (H * 0.92) / hgt, W * 0.94 / (standW * 1.15)), wx: f.wx, wy: f.wy, ax: W / 2, ay: H * 0.5 });
   try { draw(); } finally { ({ W, H, OX, baseScreen, ctx, camY } = keep); Object.assign(zm, keep.zm); confetti = keep.conf; pops = keep.pops; }
