@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ひつじ鏡餅タワー 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Mai&family=Kaisei+Opti:wght@700&display=swap"><!-- 筆文字（読めないときは明朝で表示） -->
 <meta name="claude:search" content="お正月の年賀状QRコードから遊ぶ、スマホ縦画面向けのミニゲーム。左右に動く丸まったひつじをタップで落として鏡餅のように積み上げ、積んだ高さでおみくじのように今年の運勢が決まる。最後に子ひつじが頂上へジャンプしてみかんを乗せると、初日の出とおみくじ風の運勢、新年のあいさつが表示される。積み上げ系スタッキングゲーム。">
 <!--
 ==========================================================
@@ -73,7 +76,8 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 button{font:inherit;cursor:pointer;border:0;min-height:48px;border-radius:999px;padding:10px 22px;font-weight:700}
 button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
 .hidden{display:none!important}
-.serif{font-family:"Hiragino Mincho ProN","Yu Mincho","BIZ UDPMincho","Noto Serif JP",serif}
+.serif{font-family:"Yuji Mai","Hiragino Mincho ProN","Yu Mincho","BIZ UDPMincho","Noto Serif JP",serif;font-weight:400}   /* 筆文字（太字にすると、にじむので標準の太さ） */
+.ttl{font-family:"Kaisei Opti","Hiragino Mincho ProN","Yu Mincho","BIZ UDPMincho","Noto Serif JP",serif;font-weight:700}   /* タイトルは楷書風の明朝 */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -142,8 +146,8 @@ button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
 </style>
 <div id="title" class="ov">
   <div class="tcard">
-    <span class="yr serif">令和九年　未年</span>
-    <h1 class="serif">ひつじ鏡餅<br>タワー</h1>
+    <span class="yr serif ttl">令和九年　未年</span>
+    <h1 class="serif ttl">ひつじ鏡餅<br>タワー</h1>
     <p class="sub">もこもこのひつじを<br>鏡餅みたいに積み上げよう！</p>
     <p class="omi">積み上げた その先に、<br>今年の運勢が 待っているかも……？</p>
     <button id="start">はじめる</button>
@@ -160,6 +164,7 @@ button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
 @keyframes pop{from{transform:scale(.85)}to{transform:scale(1)}}
 .fort{font-size:15px;margin:0}
 .fort b{display:block;font-size:46px;line-height:1.15;color:var(--red)}
+.fort b.special{background:linear-gradient(180deg,#f2d27a 10%,#c8962a 55%,#9a6a12);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(2px 2px 0 #b3202a);letter-spacing:.04em}   /* 超大吉は金色 */
 #fText{margin:6px 0 4px;font-size:15px}
 #fText,#body,#rec{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}   /* 文節の区切りでだけ改行し、行の長さをそろえる */
 #rec{margin:0;font-size:13px;color:#7a6650;white-space:pre-line}
@@ -250,6 +255,7 @@ button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
    ========================================================= */
 const CONFIG = {
   sender: '浅沼 直樹',          // 差出人名
+  superPerfects: 6,             // 全部積んだうえで、ぴったりがこの回数以上なら「超大吉」
   maxLevel: 11,                 // 積むひつじの数。最後に子ひつじが乗って＋1段（11＋1＝12段＝十二支）。8段（末広がり）にするなら7
   playFrom:  '2027-01-01T00:00:00+09:00',   // 遊べる期間のはじめ（日本時間）
   playUntil: '2027-01-16T00:00:00+09:00',   // この時刻になったら遊べない（＝1月15日いっぱいまで）
@@ -271,10 +277,18 @@ const CONFIG = {
    n：ふつう（3つからランダム） p：ぴったりが多かったとき g：グラグラしたとき
    「/」は改行してよい位置（画面には出ない）。それ以外の場所では改行しない */
 const FORTUNES = [
-  { name: '大吉',
+  { name: '超大吉', special: true,                               // 全部積んだうえで、ぴったりが CONFIG.superPerfects 回以上のときだけ
+    n: ['全部/積みきって、/ぴったりも/たくさん！/ひつじたちも/拍手喝采。/最高の/一年の/幕開けです。', 'まさに/神業！/やることなすこと/ぴたりと/決まる、/とびきりの/一年に。'],
+    p: ['ぴったりの/連続で/てっぺんまで。/ねらった/夢は/ぜんぶ/かなう/一年になりそう。', '寸分の/狂いもない/名人芸！/福が/まっすぐ/高く/積み上がる/一年です。'],
+    g: ['ゆれても/ぶれない/心と、/ぴたりと/決める/腕前。/どんな/年も/最高に/変えられそう。', 'グラグラも/ぴったりも/味方につけた/あなたに、/特大の/福が/舞いこみます。'] },
+  { name: '大大吉',                                              // 全部積みきったときだけ（ぴったりの回数では上がらない）
     n: ['ひつじも/大喜び！/何をやっても/うまく/積み上がる/一年に。', 'てっぺんまで/積み上げた/運の強さ。/今年は/大きな夢も/かないそう。', '鏡餅のように、/福が/どっしり/重なる一年になりそう。'],
     p: ['ぴったりの/連続は/まさに/名人芸。/ねらった/目標に/まっすぐ/届く/一年に。', '迷いのない/手さばき！/決めたことが/すっと/形になる/一年です。'],
-    g: ['グラグラしても/最後まで/崩れなかった/粘り強さ。/ピンチも/チャンスに変わる/一年に。', 'ゆれながらも/積み上げた/大吉。/どんな波も/しなやかに/乗りこえられそう。'] },
+    g: ['グラグラしても/最後まで/崩れなかった/粘り強さ。/ピンチも/チャンスに変わる/一年に。', 'ゆれながらも/積み上げた/大大吉。/どんな波も/しなやかに/乗りこえられそう。'] },
+  { name: '大吉',
+    n: ['てっぺんまで/あと少し！/勢いに乗って、/大きく/飛躍できる/一年に。', 'ひつじたちも/ほくほく顔。/うれしい/知らせが/次々/届きそう。', '高く/積み上げた/その運気。/今年は/思いきった/挑戦が/吉。'],
+    p: ['ぴったりが/冴えた/見事な腕前。/ねらった/目標に/まっすぐ/届く/一年に。', 'ていねいな/積み方が/光りました。/努力が/そのまま/実を結ぶ/一年です。'],
+    g: ['グラグラを/何度も/乗りこえた/粘り強さ。/ピンチも/チャンスに変わる/一年に。', 'ゆれながらも/高く/積み上げた/大吉。/どんな波も/しなやかに/乗りこえられそう。'] },
   { name: '中吉',
     n: ['コツコツ/積んだ分だけ/実る一年。/もこもこ/幸せが/増えそう。', 'あと少しで/てっぺん！/伸びしろたっぷりの、/楽しみな/一年に。', 'よい流れに/乗れる年。/周りの人と/力を合わせると、/さらに/運気アップ。'],
     p: ['ぴったりが/光った/腕前。/ていねいに進めれば、/思った以上の/成果が/出そう。', 'ねらいすました/一手が/よく決まる年。/ここぞという場面で/力を/発揮できそう。'],
@@ -1458,8 +1472,10 @@ function setPhrased(el, str) {
 }
 function fortune() {
   const L = level / CONFIG.maxLevel;
-  let rank = L >= 1 ? 0 : L >= 0.75 ? 1 : L >= 0.5 ? 2 : L >= 0.25 ? 3 : 4;
-  if (perfects >= 4 && rank > 0) rank--;
+  // 全部積めたら大大吉。それ以外は積めた割合で大吉〜末吉
+  // 全部積んで、ぴったりも多ければ超大吉
+  let rank = L >= 1 ? (perfects >= CONFIG.superPerfects ? 0 : 1) : L >= 0.75 ? 2 : L >= 0.55 ? 3 : L >= 0.35 ? 4 : L >= 0.15 ? 5 : 6;
+  if (perfects >= 4 && rank > 2) rank--;                         // ぴったりが多いと1つ上がる（大大吉・超大吉は全部積んだときだけ）
   return FORTUNES[rank];
 }
 
@@ -1470,14 +1486,14 @@ function showMessage() {
   const isP = perfects >= 2 && perfects >= level * 0.5, isG = guraCount >= 2 || maxTilt >= 1.2;
   const type = isP && isG ? (Math.random() < 0.5 ? 'p' : 'g') : isP ? 'p' : isG ? 'g' : 'n';
   const pool = f[type];
-  $('fName').textContent = f.name;
+  $('fName').textContent = f.name; $('fName').classList.toggle('special', !!f.special);
   const ftext = pool[Math.floor(Math.random() * pool.length)];
   setPhrased($('fText'), ftext);
   const badge = type === 'p' ? '\nぴったり名人タイプ' : type === 'g' ? '\nグラグラ職人タイプ' : '';
   const total = level + 1;                                       // 子ひつじの1段も数える
   $('rec').textContent = (level >= CONFIG.maxLevel ? `${total}段 完成！` : `${total}段 積み上げ`) + `　／　ぴったり ${perfects}回` + badge;
   setPhrased($('body'), CONFIG.messages[toKey] || CONFIG.messages.default);
-  lastResult = { name: f.name, text: ftext, rec: $('rec').textContent };   // 結果画像用
+  lastResult = { name: f.name, text: ftext, rec: $('rec').textContent, special: !!f.special };   // 結果画像用
   $('sender').textContent = CONFIG.sender;
   if (toName) { $('toName').textContent = toName + ' さんへ'; $('toName').classList.remove('hidden'); }
   $('hud').classList.add('hidden');
@@ -1693,10 +1709,11 @@ function makeResultImage() {
   const c = document.createElement('canvas'); c.width = IW; c.height = IH; const x = c.getContext('2d');
   const bg = x.createLinearGradient(0, 0, 0, IH); bg.addColorStop(0, '#c62a35'); bg.addColorStop(1, '#8f1820');
   x.fillStyle = bg; x.fillRect(0, 0, IW, IH);
-  const serif = '"Hiragino Mincho ProN","Yu Mincho","BIZ UDPMincho","Noto Serif JP",serif', round = '"Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic",sans-serif';
+  const ttl = '"Kaisei Opti","Hiragino Mincho ProN","Yu Mincho","BIZ UDPMincho","Noto Serif JP",serif';
+  const serif = '"Yuji Mai","Hiragino Mincho ProN","Yu Mincho","BIZ UDPMincho","Noto Serif JP",serif', round = '"Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic",sans-serif';
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.fillStyle = '#ffe7a3'; x.font = `32px ${serif}`; x.fillText('令和九年　未年', IW / 2, 78);
-  x.fillStyle = '#fff'; x.font = `bold 74px ${serif}`; x.fillText('ひつじ鏡餅タワー', IW / 2, 168);
+  x.fillStyle = '#ffe7a3'; x.font = `bold 32px ${ttl}`; x.fillText('令和九年　未年', IW / 2, 78);
+  x.fillStyle = '#fff'; x.font = `bold 74px ${ttl}`; x.fillText('ひつじ鏡餅タワー', IW / 2, 168);
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
   x.save(); rr(TX, TY, TW, TH, 36); x.clip(); x.drawImage(off, TX, TY); x.restore();
   x.lineWidth = 8; x.strokeStyle = '#c9a227'; rr(TX, TY, TW, TH, 36); x.stroke();
@@ -1704,7 +1721,12 @@ function makeResultImage() {
   const CY = TY + TH + 40, CH = IH - CY - 60;
   x.fillStyle = '#fffaf0'; rr(TX, CY, TW, CH, 36); x.fill();
   x.fillStyle = '#2b1d14'; x.font = `36px ${round}`; x.fillText('今年の運勢', IW / 2, CY + 72);
-  x.fillStyle = '#b3202a'; x.font = `bold 130px ${serif}`; x.fillText(lastResult.name, IW / 2, CY + 210);
+  x.font = `136px ${serif}`;
+  if (lastResult.special) {                                       // 超大吉は金色（朱の影つき）
+    x.fillStyle = '#b3202a'; x.fillText(lastResult.name, IW / 2 + 6, CY + 216);
+    const gg = x.createLinearGradient(0, CY + 100, 0, CY + 220); gg.addColorStop(0.1, '#f2d27a'); gg.addColorStop(0.55, '#c8962a'); gg.addColorStop(1, '#9a6a12');
+    x.fillStyle = gg; x.fillText(lastResult.name, IW / 2, CY + 210);
+  } else { x.fillStyle = '#b3202a'; x.fillText(lastResult.name, IW / 2, CY + 210); }
   x.fillStyle = '#2b1d14'; x.font = `40px ${round}`;
   wrapPhrasedCanvas(x, lastResult.text, TW - 120).forEach((l, i) => x.fillText(l, IW / 2, CY + 290 + i * 58));
   x.fillStyle = '#7a6650'; x.font = `32px ${round}`;
@@ -1712,8 +1734,11 @@ function makeResultImage() {
   return c;
 }
 let shotBlob = null;
-$('shot').addEventListener('click', () => {
+$('shot').addEventListener('click', async () => {
   if (!lastResult) return;
+  try {                                                          // 筆文字が読みこまれるのを少しだけ待つ（間に合わなければ明朝で描く）
+    await Promise.race([Promise.all([document.fonts.load('78px "Yuji Mai"', lastResult.name), document.fonts.load('bold 74px "Kaisei Opti"', 'ひつじ鏡餅タワー令和九年未年')]), new Promise(r => setTimeout(r, 1500))]);
+  } catch (e) {}
   const c = makeResultImage(), url = c.toDataURL('image/png');
   $('shotImg').src = url; $('shotSave').href = url;
   shotBlob = null; try { c.toBlob(b => { shotBlob = b; }, 'image/png'); } catch (e) {}
